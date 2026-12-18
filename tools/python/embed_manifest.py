@@ -1,8 +1,10 @@
 # Incrusta AdjProg.exe.manifest (RT_MANIFEST ID=1) en AdjProg_Win10_x64ready.exe
-# Uso desde raiz: python tools/python/embed_manifest.py  |  o shim: python embed_manifest.py
 import os, sys, ctypes
 from ctypes import wintypes
 
+_HERE = os.path.dirname(os.path.abspath(__file__))
+if _HERE not in sys.path:
+    sys.path.insert(0, _HERE)
 from repo_paths import ROOT, root
 
 SRC = root("AdjProg_Win10_x64ready.exe")

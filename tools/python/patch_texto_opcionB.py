@@ -1,5 +1,7 @@
-# Reaplica texto Opcion B en EXE del repo root. Seguro: mismo tamano de hueco.
-import os
+import os, sys
+_HERE = os.path.dirname(os.path.abspath(__file__))
+if _HERE not in sys.path:
+    sys.path.insert(0, _HERE)
 from repo_paths import root
 
 NEW = b"Modos de ajuste para mantenimiento del dispositivo. Siga el orden correcto tras seleccionar piezas de repuesto o reparadas. Multi-seleccion posible. Win 11 Por @Ricker"
