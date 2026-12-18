@@ -1,0 +1,38 @@
+MANUAL DE USUARIO - EPSON RESET
+Adjustment Program / Waste Ink Pad Counter Reset
+Version RAW 1.0.1.1
+Modelos: L1210 | L3210 | L3250 | L3251 | L3260 | L5290 RAW
+==============================================================
+
+1. INTRODUCCION
+Restablece el contador Waste Ink Pad cuando aparece "Se requiere servicio"
+o luces de tinta/papel parpadeando. Solo contador logico; no limpia la
+almohadilla fisica. No es software oficial de Epson.
+
+2. MODELOS (elegir exacto en Select)
+ L1210, L3210, L3250, L3251, L3260, L5290
+
+3. REQUISITOS
+ Windows 7–11, USB 2.0 directo, admin, AdjProg.exe + DLLs juntas.
+ NO WiFi/WSD para el reset.
+
+4. PASOS
+ 1) USB + Ejecutar como administrador
+ 2) Select → modelo → USB00x → OK
+ 3) Particular Adjustment Mode
+ 4) Waste Ink Pad Counter → OK
+ 5) 3 casillas → Check → anotar %
+ 6) 3 casillas → Initialize → OK → apagar impresora ≥10 s → Finish
+
+5. VERIFICACION
+ Check ~0%. Imprimir pagina de prueba.
+
+6. PROBLEMAS
+ USB00x: cable/puerto/driver/admin
+ Communication error: modelo incorrecto (L3250 ≠ L3251)
+ Se cierra: AdjProg_Win10_x64ready.exe + .bat
+
+7. DOCS
+ docs/DISCLAIMER.md  SECURITY.md  docs/ARCHITECTURE.md
+
+FIN — docs/manuals/Manual_Usuario_Epson_Reset_FULL.txt
