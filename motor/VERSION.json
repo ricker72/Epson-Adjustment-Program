@@ -1,0 +1,14 @@
+{
+  "component": "motor",
+  "id": "RAW 1.0.1.1",
+  "label": "Epson Adjustment Program RAW",
+  "models": ["L1210", "L3210", "L3250", "L3251", "L3260", "L5290"],
+  "files": [
+    "AdjProg.exe",
+    "AdjProg_Win10_x64ready.exe",
+    "apdadrv.dll",
+    "StrGene.dll"
+  ],
+  "notes": "Third-party service binary. Not under MIT. Compatibility patches (embedded manifest, OSVer, LAA) may be applied by the user layer without changing this id.",
+  "license": "proprietary-third-party"
+}
