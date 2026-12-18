@@ -270,35 +270,103 @@ Test-DoctorUSB.ps1 busca en el shim raíz las cadenas AdjProg_Win10_x64ready.exe
 | tools/python/ | Desarrollo | Herramientas de inspección y parcheo PE |
 | Motores/SC-T5475/ | Paquete separado | No mezclar con artefactos EcoTank |
 
-## 10. Bloqueos y tareas para cerrar Fase 0
+## 10. Estado actualizado de Fase 0 — evidencia Windows del baseline
 
-### Bloqueos
+La captura se ejecutó el **18 de diciembre de 2026** sobre Windows Server 2022 y PowerShell 5.1, haciendo checkout y verificando el commit exacto **e493300e9e9cfd735cee9d44c0f1a6520242e608**. El workflow que contiene el colector vive en la rama de CI; el código sometido a prueba, los ejecutables y las DLL proceden del commit original. No se aplicaron correcciones de PR #3 al checkout de baseline.
 
-1. No existe un intérprete PowerShell local.
-2. No hay workflows ni ejecuciones históricas de Actions que aporten la salida de tests para el commit auditado.
-3. No se pudo ejecutar Get-AuthenticodeSignature, signtool ni Microsoft Defender desde este entorno.
-4. No se encontró en el repositorio evidencia documental suficiente para aprobar la redistribución de los binarios del motor.
+- Ejecución: [Phase 0 baseline evidence — run 50254979157](https://github.com/ricker72/Epson-Adjustment-Program/actions/runs/50254979157).
+- Resultado del colector: success (todos los pasos de captura y carga de evidencia terminaron).
+- Captura UTC: 2026-12-18T08:14:57.1697397Z.
+- Runner: Windows Server 2022 Datacenter 10.0.20348, x64; imagen windows-2022; PowerShell 5.1.20348.6016.
+- Artefacto: phase-0-baseline-windows-evidence, 7,562 bytes, SHA-256 c5d63c5f529c2725be5688bf8f3158909a352d5543e07a15243b9a4384da4ab1, conservado por Actions hasta el 18 de marzo de 2027.
+- El colector no ejecutó AdjProg.exe, AdjProg_Win10_x64ready.exe, T5475_Reset_Studio.exe ni ninguna DLL. Solo inspeccionó metadatos, hashes y firmas.
 
-### Tareas restantes de Fase 0
+**Importante:** success en el workflow significa que la captura quedó completa. No significa que las pruebas del baseline pasaran, que los binarios sean seguros ni que tengan permiso de redistribución.
 
-- [ ] Ejecutar tests/Run-AllTests.ps1 en Windows contra el commit base indicado.
-- [ ] Guardar salida completa de cada suite, incluyendo códigos de salida y conteo PASS/FAIL/SKIP.
-- [ ] Ejecutar scripts/analysis/Test-Xaml.ps1 y registrar el resultado por separado.
-- [ ] Obtener estado Authenticode de cada EXE/DLL con PowerShell/SignTool.
-- [ ] Registrar el origen, fecha de adquisición y evidencia de derechos de los activos de terceros.
-- [ ] Confirmar con el responsable del paquete SC-T5475 qué componentes son propios y cuáles de terceros.
-- [ ] Repetir el inventario si main cambia antes del cierre.
+### 10.1 Resultado real de las pruebas originales
 
-### Criterio de cierre
+| Comando del commit e493300… | Exit code | Resultado observado |
+|---|---:|---|
+| tests/Run-AllTests.ps1 | 1 | Error de parseo PowerShell en línea 30, columna 40: cadena sin terminador en la instrucción Write-Host "$failed suite(s) FAILED". El agregador no llegó a ejecutar suites. |
+| tests/Test-PortDetection.ps1 | 1 | Se detuvo al dot-sourcear tests/PortRules.ps1: Export-ModuleMember solo puede ejecutarse dentro de un módulo. No se alcanzaron las aserciones de la suite. |
+| tests/Test-DoctorUSB.ps1 | 1 | Mismo error de Export-ModuleMember en tests/PortRules.ps1; no se alcanzaron sus aserciones. |
+| scripts/analysis/Test-Xaml.ps1 | 1 | Mensaje "No se encontro bloque XAML (launcher bootstrap?)". El launcher de ese baseline es un bootstrap, no contiene el bloque XAML esperado por el test. |
 
-La Fase 0 podrá marcarse como completa cuando se adjunten resultados reales de las pruebas Windows y se haya clasificado cada activo con procedencia/estado de licencia, sin confundir “no se encontró evidencia” con “existe autorización”.
+Para ambas suites independientes, el registro contabiliza **0 aserciones PASS y 0 FAIL**, porque el proceso terminó antes de ejecutarlas. Esto no es un resultado verde ni una suite vacía aprobada. Corrige además la predicción estática anterior: las seis comprobaciones de contenido atribuidas a Test-DoctorUSB.ps1 no llegaron a ejecutarse en este baseline debido al error previo de Export-ModuleMember.
 
-**No iniciar Fase 1 ni abrir una PR de implementación basada en supuestos de tests hasta que el baseline de Windows quede adjunto y revisado.**
+Los arreglos posteriores registrados en PR #3 y sus ejecuciones verdes deben leerse como **validación post-corrección**, no como resultado histórico del commit e493300…. Referencia: [PR #3 — Windows validation](https://github.com/ricker72/Epson-Adjustment-Program/pull/3).
+
+### 10.2 Captura Authenticode del inventario
+
+Get-AuthenticodeSignature se ejecutó en Windows contra las rutas PE del árbol Git original y contra los ejecutables/DLL contenidos en el ZIP versionado. Resultado: **12 registros NotSigned** (8 rutas del árbol y 4 miembros del ZIP; el ZIP repite cuatro contenidos del árbol). En todos los registros no existen certificado de firmante, emisor, thumbprint ni certificado de timestamp.
+
+| Ruta del árbol en e493300… | Bytes | SHA-256 | Authenticode |
+|---|---:|---|---|
+| AdjProg.exe | 3,977,216 | 94dafe56a688bfcff189234e5f6956f52048d0b75d8246a09d2f3d14a75ee1a7 | NotSigned |
+| AdjProg.exe.bak_20261018_033859 | 3,977,216 | d84963eaa1eb379e0fc6e1b85158c3597c999dc8ab816c1108058a99708c3aa8 | NotSigned |
+| AdjProg_Win10_x64ready.exe | 3,981,312 | 3421666bc727f10c7d3965454eef285b41bdc007106599a032dc1c73f0f46804 | NotSigned |
+| apdadrv.dll | 102,400 | f2277c9f1f477a6bd06b4645bd818e241ce8352395b4d67bab87583aaebd36fd | NotSigned |
+| StrGene.dll | 88,064 | 8e731f4d1dddb9a46031f3d863425c62bfd16dd755925d42fa6d5f707b27f6d6 | NotSigned |
+| Motores/SC-T5475/apdadrv.dll | 102,400 | f2277c9f1f477a6bd06b4645bd818e241ce8352395b4d67bab87583aaebd36fd | NotSigned |
+| Motores/SC-T5475/StrGene.dll | 88,064 | 8e731f4d1dddb9a46031f3d863425c62bfd16dd755925d42fa6d5f707b27f6d6 | NotSigned |
+| Motores/SC-T5475/T5475_Reset_Studio.exe | 12,487,647 | 409044b6e726b0199409edbabd36c6eefc1ad7c212e7bad3e61541691848589c | NotSigned |
+
+El ZIP EpsonReset-v2.0.0-Win8-10-11-USB.zip contiene los miembros AdjProg.exe, AdjProg_Win10_x64ready.exe, apdadrv.dll y StrGene.dll. Los cuatro resultados son también NotSigned; sus SHA-256 coinciden exactamente con los archivos correspondientes del árbol. No se detectó una variante firmada dentro del ZIP.
+
+Los recursos PE de AdjProg.exe, AdjProg.exe.bak_20261018_033859 y AdjProg_Win10_x64ready.exe declaran el producto "Adjustment program for EPSON inkjet printer", OriginalFilename=AdjProg.EXE y copyright de Seiko Epson Corporation 2002–2007. Esos campos son metadatos internos auto-declarados: **no sustituyen una firma, no verifican autenticidad ni identifican la cadena de adquisición**. NotSigned significa que Windows no encontró una firma Authenticode embebida válida para evaluar; no es por sí solo un resultado antimalware.
+
+El CSV/JSON completo, incluido AuthenticodeStatusMessage, los campos de certificado nulos y los recursos PE, se conserva en el artefacto de la ejecución enlazada arriba.
+
+### 10.3 Procedencia y clasificación de los componentes inventariados
+
+La fecha del primer commit listado a continuación es **la fecha de incorporación al historial de este repositorio**, no la fecha en que se adquirió originalmente el archivo. El historial Git y los mensajes de commit ayudan a trazar cambios locales, pero no prueban la legitimidad de la descarga ni los derechos de redistribución.
+
+| Activo | Evidencia de procedencia disponible | Clasificación de baseline | Estado de distribución |
+|---|---|---|---|
+| AdjProg.exe | Incorporado en b38867a26e68c3bf7fe4730d4ded696c0249069e (2026-10-18). Recursos PE declaran producto Epson y copyright 2002–2007; Authenticode NotSigned. No hay URL/medio de descarga, recibo ni autorización. | third-party-proprietary / Epson-attribution-in-PE-unverified | prohibited-from-release hasta aportar fuente de adquisición y derechos aplicables. |
+| AdjProg_Win10_x64ready.exe | Incorporado en 94f8f5b536cc57bcd304defb80ede667ea455924 (2026-10-20). El mensaje de ese commit documenta modificación de manifest, cabecera PE y LAA con herramientas del proyecto; SHA y tamaño difieren de AdjProg.exe. Authenticode NotSigned. | derived-third-party-proprietary / modified-by-project | prohibited-from-release; el derecho de modificar no demuestra permiso para redistribuir la obra base o el derivado. |
+| AdjProg.exe.bak_20261018_033859 | Incorporado/registrado en el historial a más tardar en 94f8f5b536cc57bcd304defb80ede667ea455924 (2026-10-20). Tiene mismo tamaño que AdjProg.exe, SHA diferente, recursos de versión 1.0.0.0, Authenticode NotSigned. | third-party-proprietary / backup-copy-origin-unverified | prohibited-from-release; además, no es un componente de distribución necesario demostrado. |
+| apdadrv.dll y StrGene.dll en raíz | Incorporados en b38867a26e68c3bf7fe4730d4ded696c0249069e (2026-10-18). La descripción de ese commit los menciona como dependencias del Adjustment Program. Authenticode NotSigned; no hay fuente primaria de descarga. | third-party-binary-library / origin-and-license-unknown | prohibited-from-release. |
+| Motores/SC-T5475/apdadrv.dll y StrGene.dll | Incorporados en bfa871e8dce67fd20381942b7ef77bb570c24150 (2026-10-20). Los SHA-256 coinciden exactamente con las DLL de raíz; son duplicados por contenido, no procedencias independientes. Authenticode NotSigned. | duplicate-third-party-binary / origin-and-license-unknown | prohibited-from-release; no tratar la copia duplicada como una licencia separada. |
+| Motores/SC-T5475/T5475_Reset_Studio.exe | Incorporado en bfa871e8dce67fd20381942b7ef77bb570c24150 (2026-10-20). La guía local lo llama programa oficial, pero no documenta URL de descarga, editor verificable, recibo, versión ni licencia. Authenticode NotSigned; sin recursos PE útiles en la captura. | third-party-service-tool / claimed-official-origin-not-independently-verified | prohibited-from-release hasta obtener evidencia independiente del proveedor y permiso. |
+| Manual_SC-T5475_cpd58955.pdf | Incorporado en bfa871e8dce67fd20381942b7ef77bb570c24150. La documentación del proyecto referencia la URL oficial https://files.support.epson.com/docid/cpd5/cpd58955.pdf, correspondiente al manual Epson SureColor T3475/T5475. No se realizó comparación SHA-256 entre el archivo local y esa descarga oficial, ni se encontró permiso de redistribución. | third-party-official-Epson-document / source-url-identified | prohibited-from-release hasta aclarar licencia/permiso de redistribución; citar la URL oficial es distinto de redistribuir una copia. |
+| Epson_T5475.ico y Epson_T5475.png | Incorporados en bfa871e8dce67fd20381942b7ef77bb570c24150. No se encontró atribución de autor, URL de descarga, licencia ni autorización de uso de marca para esos ficheros concretos. | branded-visual-assets / source-and-rights-unknown | prohibited-from-release hasta identificar autor/origen y derecho de uso. |
+| Manual_Usuario_Epson_Reset_L1210-L5290.pdf | Incorporado en b38867a26e68c3bf7fe4730d4ded696c0249069e (2026-10-18) junto con el paquete del proyecto. No hay declaración verificable de autoría, fuentes de contenido, metadatos editoriales o licencia. | project-manual / authorship-and-content-rights-unverified | No publicar hasta validar autoría y derechos de cualquier contenido de terceros incluido. |
+| EpsonReset-v2.0.0-Win8-10-11-USB.zip | Incorporado/actualizado en 94f8f5b536cc57bcd304defb80ede667ea455924 (2026-10-20). Es un paquete derivado que incluye los cuatro EXE/DLL identificados arriba; la captura confirmó igualdad de sus hashes con los miembros extraídos. | derived-distribution-package / embeds-unlicensed-third-party-components | prohibited-from-release mientras contenga componentes sin derechos acreditados. |
+| __pycache__/AdjProg_Modern.cpython-314.pyc | Artefacto Python compilado, rastreado en el baseline pese a los patrones de exclusión de .gitignore. No es un motor Epson ni una dependencia de terceros identificada. | generated-project-artifact / non-source-cache | No incluir en distribución; su limpieza pertenece a Fase 1. |
+
+**Resumen de derechos:** en el material versionado y las fuentes de procedencia revisadas no se ha localizado una autorización verificable que permita redistribuir AdjProg, las DLL, T5475_Reset_Studio.exe, ni los manuales/recursos Epson. Por ello, el estado de distribución de esos activos permanece bloqueado. No se convierte la falta de prueba en una afirmación legal absoluta sobre titularidad; es una decisión de control de release hasta recibir evidencia suficiente.
+
+### 10.4 Pendientes reales para cerrar la fase
+
+- [x] Ejecutar tests/Run-AllTests.ps1 en Windows contra e493300… y guardar salida/código de salida. Resultado: parse error; baseline fallido.
+- [x] Ejecutar por separado Test-PortDetection.ps1 y Test-DoctorUSB.ps1. Resultado: ambos abortan en Export-ModuleMember; ninguna aserción llegó a correr.
+- [x] Ejecutar scripts/analysis/Test-Xaml.ps1 y guardar salida/código. Resultado: no encuentra bloque XAML en el launcher bootstrap original.
+- [x] Obtener Get-AuthenticodeSignature de las ocho rutas PE del árbol y cuatro entradas PE del ZIP; guardar JSON/CSV con hashes y campos de firma.
+- [x] Documentar los primeros commits conocidos del repositorio y deduplicar las dos parejas de DLL por SHA-256.
+- [x] Identificar la URL oficial del manual SC-T5475, sin declarar que el archivo local sea byte a byte idéntico.
+- [ ] Incorporar comprobantes/URL/medio original y fecha real de adquisición de AdjProg, DLL y T5475_Reset_Studio.exe.
+- [ ] Obtener licencias, términos o autorización explícita aplicable a redistribución de binarios propietarios, manuales y recursos de marca.
+- [ ] Confirmar autoría y procedencia del manual L1210–L5290 y de los recursos gráficos SC-T5475.
+- [ ] Mantener todos los activos no acreditados fuera de Releases y paquetes públicos hasta resolver esas evidencias.
+
+### 10.5 Decisión de gate
+
+La evidencia técnica solicitada ya fue capturada sobre el commit original. El estado de las pruebas y firmas quedó medido, incluyendo fallos reales, sin sustituirlos por ejecuciones posteriores. La procedencia dentro del historial también quedó documentada y los componentes se clasificaron.
+
+**La Fase 0 todavía no puede declararse cerrada** porque faltan los comprobantes externos de adquisición, autoría y derechos de redistribución de los componentes indicados en la tabla. La clasificación provisional prohibited-from-release mantiene el gate de publicación cerrado, y Fase 1 no debe iniciarse hasta resolver el criterio de salida pendiente o aprobar formalmente una revisión del plan que permita cerrar la fase con componentes de terceros explícitamente excluidos de cualquier distribución.
 
 ---
 
 ## 11. Fuentes revisadas
 
+- [Baseline exacto e493300…](https://github.com/ricker72/Epson-Adjustment-Program/commit/e493300e9e9cfd735cee9d44c0f1a6520242e608)
+- [Captura Windows de Fase 0 — ejecución 50254979157](https://github.com/ricker72/Epson-Adjustment-Program/actions/runs/50254979157)
+- [PR #3 — workflow y validación posterior a las correcciones](https://github.com/ricker72/Epson-Adjustment-Program/pull/3)
+- [Commit de incorporación de AdjProg y DLL base](https://github.com/ricker72/Epson-Adjustment-Program/commit/b38867a26e68c3bf7fe4730d4ded696c0249069e)
+- [Commit de modificación del ejecutable x64ready y paquete ZIP](https://github.com/ricker72/Epson-Adjustment-Program/commit/94f8f5b536cc57bcd304defb80ede667ea455924)
+- [Commit de incorporación del paquete SC-T5475](https://github.com/ricker72/Epson-Adjustment-Program/commit/bfa871e8dce67fd20381942b7ef77bb570c24150)
+- [Manual oficial Epson SureColor T3475/T5475](https://files.support.epson.com/docid/cpd5/cpd58955.pdf)
 - [README.md](https://github.com/ricker72/Epson-Adjustment-Program/blob/main/README.md)
 - [LICENSE](https://github.com/ricker72/Epson-Adjustment-Program/blob/main/LICENSE)
 - [SECURITY.md](https://github.com/ricker72/Epson-Adjustment-Program/blob/main/SECURITY.md)
@@ -312,4 +380,4 @@ La Fase 0 podrá marcarse como completa cuando se adjunten resultados reales de 
 - [docs/WIZARD_PANEL_MODERNO.md](https://github.com/ricker72/Epson-Adjustment-Program/blob/main/docs/WIZARD_PANEL_MODERNO.md)
 - [strings_interesantes.txt](https://github.com/ricker72/Epson-Adjustment-Program/blob/main/strings_interesantes.txt)
 
-Este documento contiene observaciones del snapshot auditado, no una certificación de seguridad ni un análisis dinámico de ejecutables.
+Este informe contiene resultados verificables del snapshot indicado. No es una certificación antimalware, una opinión legal ni una autorización de redistribución.
