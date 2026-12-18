@@ -62,7 +62,7 @@ jobs:
       - name: Validate modern launcher XAML
         shell: powershell
         run: |
-          & .\scripts\analysis\Test-Xaml.ps1 2>&1 | Tee-Object -FilePath .\artifacts\xaml-tests.log
+          & powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\analysis\Test-Xaml.ps1 2>&1 | Tee-Object -FilePath .\artifacts\xaml-tests.log
           if ($LASTEXITCODE -ne 0) { throw "XAML validation failed with exit code $LASTEXITCODE" }
 
       - name: Upload test logs
