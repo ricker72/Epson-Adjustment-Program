@@ -176,7 +176,8 @@ Cada fase representa una unidad de trabajo independiente. La lista de archivos e
 **Propósito:** establecer el estado exacto del repositorio y convertir supuestos en evidencia antes de modificar archivos.
 
 **Archivos permitidos:**
-- PLAN_SEGURIDAD_RESPALDO_DISTRIBUCION.md (este documento, solo si se aprueban correcciones del plan).
+- PLAN_SEGURIDAD_RESPALDO_DISTRIBUCION.md (este documento, solo para corregir el alcance/allowlist con justificación).
+- docs/development/BASELINE_SEGURIDAD_DISTRIBUCION.md (nuevo, evidencia de baseline de esta fase).
 - Ningún archivo de runtime, motor o instalador.
 
 **Tareas técnicas:**
