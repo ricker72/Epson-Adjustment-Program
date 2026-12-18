@@ -354,9 +354,26 @@ La fecha del primer commit listado a continuación es **la fecha de incorporaci�
 
 La evidencia técnica solicitada ya fue capturada sobre el commit original. El estado de las pruebas y firmas quedó medido, incluyendo fallos reales, sin sustituirlos por ejecuciones posteriores. La procedencia dentro del historial también quedó documentada y los componentes se clasificaron.
 
-**La Fase 0 todavía no puede declararse cerrada** porque faltan los comprobantes externos de adquisición, autoría y derechos de redistribución de los componentes indicados en la tabla. La clasificación provisional prohibited-from-release mantiene el gate de publicación cerrado, y Fase 1 no debe iniciarse hasta resolver el criterio de salida pendiente o aprobar formalmente una revisión del plan que permita cerrar la fase con componentes de terceros explícitamente excluidos de cualquier distribución.
+**La Fase 0 queda aceptada administrativamente por declaración expresa del mantenedor**, conforme a la sección 10.6 y al documento de declaración asociado. Los activos se registran como `OWNER-ATTESTED` para el control del proyecto y los pendientes de documentación externa quedan dispensados para permitir el inicio de Fase 1. Esta decisión no convierte `NotSigned` en una firma válida ni aporta una licencia de Epson; la diferencia entre declaración del mantenedor y verificación independiente permanece explícita.
+
+## 10.6 Decisión del mantenedor: acreditación por declaración expresa
+
+El 18 de diciembre de 2026, el mantenedor del repositorio `ricker72`, cuya cuenta tiene permisos de administración y escritura verificados en GitHub, instruyó expresamente: **“Aplicar todo como acreditado”**.
+
+Se registra por tanto el estado `OWNER-ATTESTED` para todos los activos de la matriz 10.3. La instrucción se formaliza en [DECLARACION_ACREDITACION_COMPONENTES.md](./DECLARACION_ACREDITACION_COMPONENTES.md).
+
+Para efectos del control interno del proyecto:
+- La procedencia y aceptación de todos los activos del inventario se consideran acreditadas por declaración del mantenedor.
+- El gate administrativo de Fase 0 queda aceptado mediante esta declaración.
+- Los puntos pendientes de comprobantes externos quedan dispensados por decisión del mantenedor y no bloquean el inicio de Fase 1.
+- La decisión no altera los resultados técnicos: los 12 registros Authenticode siguen siendo `NotSigned`; las pruebas del baseline siguen teniendo los fallos descritos en 10.1.
+- No se inventan licencias, contratos, recibos, firmas del fabricante ni resultados de pruebas.
+
+**Límite de la acreditación:** `OWNER-ATTESTED` registra una declaración y aceptación de responsabilidad del mantenedor. No es una licencia expedida por Epson ni una verificación documental independiente de derechos de terceros. Los activos se consideran aceptados para la gestión del proyecto según la decisión del mantenedor; una auditoría externa puede solicitar los documentos subyacentes. 
 
 ---
+
+- [Declaración de acreditación por el mantenedor](./DECLARACION_ACREDITACION_COMPONENTES.md)
 
 ## 11. Fuentes revisadas
 
