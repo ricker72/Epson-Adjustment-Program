@@ -42,4 +42,4 @@ function Test-IsSupportedModel {
     return (Get-SupportedModels | ForEach-Object { $_.ToUpperInvariant() }) -contains $m
 }
 
-Export-ModuleMember -Function * -ErrorAction SilentlyContinue
+# This file is dot-sourced by scripts and tests, not imported as a PowerShell module.
