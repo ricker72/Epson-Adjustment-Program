@@ -1,8 +1,8 @@
 {
   "component": "layer",
-  "version": "2.0.0",
-  "semver": "2.0.0",
-  "codename": "Win8/10/11 + USB total",
+  "version": "2.2.0",
+  "semver": "2.2.0",
+  "codename": "Guided wizard",
   "requires_motor": "RAW 1.0.1.1",
   "files": [
     "Doctor-USB.ps1",
@@ -15,10 +15,16 @@
     "INICIAR_AdjProg_Win8_10_x64.bat",
     "Verificar-Instalacion.ps1",
     "Firmar-Setup.ps1",
-    "Fix_Win8_10_x64.reg"
+    "Fix_Win8_10_x64.reg",
+    "docs/WIZARD_PANEL_MODERNO.md"
   ],
   "license": "MIT",
   "changelog": [
+    {
+      "version": "2.2.0",
+      "date": "2026-12",
+      "summary": "Wizard multipaso: USB → modelo → pre-vuelo → lanzar AdjProg → checklist → power cycle → verificar + log de sesión"
+    },
     {
       "version": "2.0.0",
       "date": "2026-10",
