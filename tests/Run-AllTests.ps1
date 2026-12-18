@@ -15,10 +15,10 @@ $suites = @(
 foreach ($s in $suites) {
     $path = Join-Path $here $s
     if (!(Test-Path $path)) {
-        Write-Host "[SKIP] missing $s" -ForegroundColor Yellow
+        Write-Host ('[SKIP] missing {0}' -f $s) -ForegroundColor Yellow
         continue
     }
-    Write-Host ">>> Running $s" -ForegroundColor White
+    Write-Host ('>>> Running {0}' -f $s) -ForegroundColor White
     & powershell -NoProfile -ExecutionPolicy Bypass -File $path
     if ($LASTEXITCODE -ne 0) { $failed++ }
 }
