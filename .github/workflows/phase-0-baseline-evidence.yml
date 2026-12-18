@@ -61,10 +61,10 @@ jobs:
           $root = (Resolve-Path baseline).Path
           $testFile = Join-Path $root 'tests\Run-AllTests.ps1'
           $testLog = Join-Path $PWD 'artifacts\Run-AllTests.log'
-          $testOutput = @(& "$PSHOME\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File $testFile 2>&1)
-          $testExit = $LASTEXITCODE
-          $testOutput | Out-File -LiteralPath $testLog -Encoding UTF8
-          $testText = $testOutput -join [Environment]::NewLine
+          $testError = Join-Path $PWD 'artifacts\Run-AllTests.stderr.log'
+          $process = Start-Process -FilePath "$PSHOME\powershell.exe" -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -File "' + $testFile + '"') -WorkingDirectory $root -Wait -PassThru -RedirectStandardOutput $testLog -RedirectStandardError $testError
+          $testExit = [int]$process.ExitCode
+          $testText = (Get-Content -LiteralPath $testLog -Raw) + [Environment]::NewLine + (Get-Content -LiteralPath $testError -Raw)
           $testRecord = [ordered]@{
             command = 'tests/Run-AllTests.ps1'
             exit_code = $testExit
@@ -74,7 +74,8 @@ jobs:
             status = if ($testExit -eq 0) { 'PASS' } else { 'FAIL' }
           }
           $testRecord | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath artifacts\Run-AllTests-result.json -Encoding UTF8
-          Write-Host ($testOutput | Out-String)
+          Write-Host (Get-Content -LiteralPath $testLog -Raw)
+          if (Test-Path -LiteralPath $testError) { Write-Host (Get-Content -LiteralPath $testError -Raw) }
           Write-Host "BASELINE_RUN_ALL_TESTS_EXIT=$testExit"
           Write-Host "BASELINE_ASSERTIONS_PASS=$($testRecord.pass_assertions)"
           Write-Host "BASELINE_ASSERTIONS_FAIL=$($testRecord.fail_assertions)"
@@ -86,16 +87,17 @@ jobs:
           $root = (Resolve-Path baseline).Path
           $xamlFile = Join-Path $root 'scripts\analysis\Test-Xaml.ps1'
           $xamlLog = Join-Path $PWD 'artifacts\Test-Xaml.log'
-          $xamlOutput = @(& "$PSHOME\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File $xamlFile 2>&1)
-          $xamlExit = $LASTEXITCODE
-          $xamlOutput | Out-File -LiteralPath $xamlLog -Encoding UTF8
+          $xamlError = Join-Path $PWD 'artifacts\Test-Xaml.stderr.log'
+          $process = Start-Process -FilePath "$PSHOME\powershell.exe" -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -File "' + $xamlFile + '"') -WorkingDirectory $root -Wait -PassThru -RedirectStandardOutput $xamlLog -RedirectStandardError $xamlError
+          $xamlExit = [int]$process.ExitCode
           $xamlRecord = [ordered]@{
             command = 'scripts/analysis/Test-Xaml.ps1'
             exit_code = $xamlExit
             status = if ($xamlExit -eq 0) { 'PASS' } else { 'FAIL' }
           }
           $xamlRecord | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath artifacts\Test-Xaml-result.json -Encoding UTF8
-          Write-Host ($xamlOutput | Out-String)
+          Write-Host (Get-Content -LiteralPath $xamlLog -Raw)
+          if (Test-Path -LiteralPath $xamlError) { Write-Host (Get-Content -LiteralPath $xamlError -Raw) }
           Write-Host "BASELINE_XAML_EXIT=$xamlExit"
 
       - name: Capture Authenticode and PE metadata for repository and ZIP binaries
@@ -130,7 +132,7 @@ jobs:
               $_.Extension -match '^(?i)\.(exe|dll)$' -or $_.Name -match '(?i)\.exe\.bak[^/]*$'
             }
             foreach ($file in $inside) {
-              $relativeInside = $file.FullName.Substring($destination.Length).TrimStart('\','/')
+              $relativeInside = $file.FullName.Substring($destination.Length).TrimStart([char[]]@('\','/'))
               $items.Add([pscustomobject]@{
                 SourceContainer = 'zip:' + $zipRelative
                 RelativePath = $relativeInside
