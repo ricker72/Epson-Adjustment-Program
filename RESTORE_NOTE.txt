@@ -1,8 +1,1 @@
-AdjProg_Modern_Launcher.ps1 was temporarily corrupted during an automated edit.
-
-Restore the good wizard from:
-https://github.com/ricker72/Epson-Adjustment-Program/blob/841079fadef732aedfde4e1a0be589b9a838e12a/AdjProg_Modern_Launcher.ps1
-
-Then apply the Doctor-USB button on the USB step (see docs/WIZARD_PANEL_MODERNO.md).
-
-Local fixed copy was prepared in the agent workspace.
+Obsoleto. El launcher en main incluye bootstrap que restaura el wizard v2.2 y aplica el boton Abrir Doctor-USB en el paso USB.
