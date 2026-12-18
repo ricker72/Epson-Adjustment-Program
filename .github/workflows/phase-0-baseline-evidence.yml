@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - ci/windows-validation-workflows
+  pull_request:
+    branches:
+      - main
 
 permissions:
   contents: read
@@ -15,6 +18,7 @@ concurrency:
 jobs:
   capture-baseline:
     name: Capture original Windows baseline (read-only)
+    if: github.event_name == 'push' || github.event.pull_request.head.ref == 'ci/windows-validation-workflows'
     runs-on: windows-2022
     timeout-minutes: 25
     env:
