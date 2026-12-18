@@ -81,6 +81,34 @@ jobs:
           Write-Host "BASELINE_ASSERTIONS_FAIL=$($testRecord.fail_assertions)"
           Write-Host "BASELINE_SKIP_MARKERS=$($testRecord.skip_markers)"
 
+      - name: Run baseline suites independently (bypass the broken aggregator)
+        shell: powershell
+        run: |
+          $root = (Resolve-Path baseline).Path
+          $suiteResults = New-Object System.Collections.Generic.List[object]
+          foreach ($suite in @('Test-PortDetection.ps1','Test-DoctorUSB.ps1')) {
+            $suitePath = Join-Path (Join-Path $root 'tests') $suite
+            $safeName = [System.IO.Path]::GetFileNameWithoutExtension($suite)
+            $stdout = Join-Path $PWD ("artifacts\" + $safeName + ".log")
+            $stderr = Join-Path $PWD ("artifacts\" + $safeName + ".stderr.log")
+            $process = Start-Process -FilePath "$PSHOME\powershell.exe" -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -File "' + $suitePath + '"') -WorkingDirectory $root -Wait -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+            $exitCode = [int]$process.ExitCode
+            $suiteText = (Get-Content -LiteralPath $stdout -Raw) + [Environment]::NewLine + (Get-Content -LiteralPath $stderr -Raw)
+            $result = [pscustomobject]@{
+              command = "tests/$suite"
+              exit_code = $exitCode
+              pass_assertions = ([regex]::Matches($suiteText, '\[PASS\]')).Count
+              fail_assertions = ([regex]::Matches($suiteText, '\[FAIL\]')).Count
+              status = if ($exitCode -eq 0) { 'PASS' } else { 'FAIL' }
+            }
+            $suiteResults.Add($result)
+            Write-Host "BASELINE_$($safeName.ToUpperInvariant())_EXIT=$exitCode"
+            Write-Host "BASELINE_$($safeName.ToUpperInvariant())_PASS=$($result.pass_assertions)"
+            Write-Host "BASELINE_$($safeName.ToUpperInvariant())_FAIL=$($result.fail_assertions)"
+            Write-Host $suiteText
+          }
+          $suiteResults | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath artifacts\Independent-suites-result.json -Encoding UTF8
+
       - name: Run baseline XAML validation separately
         shell: powershell
         run: |
@@ -110,6 +138,7 @@ jobs:
             $_ -match '(?i)\.(exe|dll)$' -or $_ -match '(?i)\.exe\.bak[^/]*$'
           })
           $items = New-Object System.Collections.Generic.List[object]
+          $temporaryDirs = New-Object System.Collections.Generic.List[string]
 
           foreach ($relative in $candidates) {
             $full = Join-Path $root ($relative -replace '/', '\')
@@ -126,7 +155,8 @@ jobs:
           $zipPaths = @($tracked | Where-Object { $_ -match '(?i)\.zip$' })
           foreach ($zipRelative in $zipPaths) {
             $zipFull = Join-Path $root ($zipRelative -replace '/', '\')
-            $destination = Join-Path $PWD ('artifacts\expanded-' + [guid]::NewGuid().ToString('N'))
+            $destination = Join-Path $env:RUNNER_TEMP ('phase0-baseline-zip-' + [guid]::NewGuid().ToString('N'))
+            $temporaryDirs.Add($destination)
             Expand-Archive -LiteralPath $zipFull -DestinationPath $destination -Force
             $inside = Get-ChildItem -LiteralPath $destination -Recurse -File | Where-Object {
               $_.Extension -match '^(?i)\.(exe|dll)$' -or $_.Name -match '(?i)\.exe\.bak[^/]*$'
@@ -177,7 +207,9 @@ jobs:
           $records | ConvertTo-Json -Depth 7 | Set-Content -LiteralPath artifacts\Authenticode-and-PE-metadata.json -Encoding UTF8
           $records | Export-Csv -LiteralPath artifacts\Authenticode-and-PE-metadata.csv -NoTypeInformation -Encoding UTF8
           $records | Select-Object SourceContainer,RelativePath,SizeBytes,SHA256,AuthenticodeStatus,SignerSubject,CompanyNameResource,ProductNameResource,FileVersionResource | Format-Table -AutoSize | Out-String -Width 240 | Tee-Object -FilePath artifacts\Authenticode-summary.txt | Write-Host
+          $records | Group-Object AuthenticodeStatus | ForEach-Object { Write-Host ("AUTHENTICODE_STATUS_{0}={1}" -f $_.Name,$_.Count) }
           Write-Host "AUTHENTICODE_RECORDS=$($records.Count)"
+          foreach ($temp in $temporaryDirs) { if (Test-Path -LiteralPath $temp) { Remove-Item -LiteralPath $temp -Recurse -Force } }
           Write-Host 'Note: PE version resources are self-declared metadata; they do not establish acquisition provenance or redistribution rights.'
 
       - name: Write evidence summary
@@ -190,7 +222,7 @@ jobs:
           - Baseline checkout: e493300e9e9cfd735cee9d44c0f1a6520242e608
           - Runner: Windows Server 2022 (windows-2022)
           - The baseline checkout is read-only for this workflow; the executable and DLL payloads are inspected, never launched.
-          - Run-AllTests.ps1 and Test-Xaml.ps1 results are recorded in separate JSON/log files.
+          - Run-AllTests.ps1, each baseline suite independently, and Test-Xaml.ps1 results are recorded in separate JSON/log files.
           - Authenticode status, SHA-256, file version resources, and ZIP-contained EXE/DLL entries are recorded in JSON/CSV.
           - A successful evidence-collection job does not mean the baseline tests passed or that a binary is safe or licensed.
           - Embedded PE version strings are self-declared metadata, not proof of origin or redistribution rights.
