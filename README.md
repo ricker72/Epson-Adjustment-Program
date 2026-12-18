@@ -10,17 +10,19 @@ lang: es
 
 ## 🔧 Adjustment Program — Waste Ink Pad Counter Reset 🔧
 
-### 🌱 EcoTank L1210 · L3210 · L3250 · L3251 · L3260 · L5290 v2.0.0 🏢
+### 🌱 EcoTank L1210 · L3210 · L3250 · L3251 · L3260 · L5290
+
+**Capa de usuario `v2.0.0`** · **Motor `RAW 1.0.1.1`**
 
 > [!TIP]
 > 🆕 **v2.0.0 (Oct 2026):** manifest Win8/10/11 **incrustado** en el EXE, instalador `Program Files (x86)` + `Doctor USB` para 2.0 / 3.x / C / Hub / Dock / WSD.
 
-![Ver](https://img.shields.io/badge/Version-v2.0.0-blue?style=for-the-badge&logo=epson&logoColor=white)
+![Layer](https://img.shields.io/badge/Capa-v2.0.0-blue?style=for-the-badge)
+![Motor](https://img.shields.io/badge/Motor-RAW_1.0.1.1-purple?style=for-the-badge)
 ![Mod](https://img.shields.io/badge/Modelos-6_en_1-success?style=for-the-badge&logo=printer&logoColor=white)
 ![Win](https://img.shields.io/badge/Windows-8_8.1_10_11-0078D6?style=for-the-badge&logo=windows&logoColor=white)
 ![USB](https://img.shields.io/badge/USB-2.0_3.x_C_Doctor-orange?style=for-the-badge&logo=usb&logoColor=white)
-![Admin](https://img.shields.io/badge/Admin-Requerido-red?style=for-the-badge&logo=shield&logoColor=white)
-![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)
+![License](https://img.shields.io/badge/License-MIT_capa-green?style=for-the-badge)
 
 </div>
 
@@ -36,7 +38,7 @@ lang: es
 - No está afiliado, respaldado ni aprobado por Seiko Epson Corporation.
 - Solo reinicia el **contador lógico** de la almohadilla de tinta residual. **No reemplaza ni limpia la almohadilla física**.
 - Un uso incorrecto, interrupción del proceso o modelo equivocado puede dañar la EEPROM o anular la garantía del fabricante.
-- Los binarios principales provienen de software de servicio de terceros; se recomienda verificar hashes y escanear con antivirus.
+- Los binarios del **motor** son de terceros; se recomienda verificar hashes y escanear con antivirus.
 
 📄 **Documento completo:** [DISCLAIMER.md](./DISCLAIMER.md)
 
@@ -45,12 +47,25 @@ lang: es
 ## 📑 Índice
 
 - [⚠️ Aviso legal](#️-aviso-legal-y-descargo-de-responsabilidad)
+- [Arquitectura (motor vs capa)](#-arquitectura-motor-vs-capa)
 - [¿De qué trata?](#-de-qué-trata-esta-aplicación)
 - [Modelos](#-modelos-soportados)
 - [Inicio rápido](#-inicio-rápido-60-segundos)
+- [Tests automatizados](#-tests-automatizados)
 - [Documentación completa](#-documentación-completa)
 - [Licencia](#-licencia)
 - [Ayuda](#-ayuda)
+
+## Arquitectura: motor vs capa
+
+| Capa | Versión | Qué incluye | Licencia |
+|:---|:---|:---|:---|
+| **Motor** | `RAW 1.0.1.1` | `AdjProg.exe`, `AdjProg_Win10_x64ready.exe`, `apdadrv.dll`, `StrGene.dll` | Terceros (no MIT) |
+| **Capa de usuario** | `v2.0.0` | Doctor USB, panel moderno, instalador, scripts, docs | **MIT** |
+
+- El **motor** no cambia de número de versión cuando solo se mejoran scripts o el panel.
+- La **capa** usa SemVer (`2.0.0`, `2.0.1`, …). Releases de GitHub = versión de capa; en las notas se indica `motor: RAW 1.0.1.1`.
+- Detalle: [ARCHITECTURE.md](./ARCHITECTURE.md) · metadatos: [motor/VERSION.json](./motor/VERSION.json) · [layer/VERSION.json](./layer/VERSION.json)
 
 ## ¿De qué trata esta aplicación?
 
@@ -89,35 +104,52 @@ lang: es
 **Recomendado:** usa `INICIAR_AdjProg_Win8_10_x64.bat` o `AdjProg_Win10_x64ready.exe`.  
 Antes del reset, ejecuta `Doctor-USB.bat` para diagnosticar el puerto USB.
 
+## Tests automatizados
+
+Pruebas de la **capa** (sin impresora ni admin):
+
+```powershell
+.\tests\Run-AllTests.ps1
+```
+
+| Suite | Qué valida |
+|:---|:---|
+| `tests/Test-PortDetection.ps1` | USB vs WSD/TCP/IP, modelos soportados, VID Epson |
+| `tests/Test-DoctorUSB.ps1` | Estructura de Doctor-USB, metadatos motor/capa, veredictos de puertos |
+
+Helpers reutilizables: `tests/PortRules.ps1`.
+
 ## Documentación completa
 
+- [ARCHITECTURE.md](./ARCHITECTURE.md) — motor vs capa y versionado
 - [MANUAL_EPSON_RESET.md](./MANUAL_EPSON_RESET.md) — manual paso a paso
 - [Manual PDF](./Manual_Usuario_Epson_Reset_L1210-L5290.pdf)
 - [DISCLAIMER.md](./DISCLAIMER.md) — aviso legal completo
-- [LICENSE](./LICENSE) — licencia MIT
+- [LICENSE](./LICENSE) — licencia MIT (capa)
 
 ## Archivos principales
 
-| Archivo | Uso |
-|:---|:---|
-| `AdjProg_Win10_x64ready.exe` | Motor recomendado (manifest embebido) |
-| `INICIAR_AdjProg_Win8_10_x64.bat` | Lanzador con admin + compat |
-| `Doctor-USB.bat` / `.ps1` | Diagnóstico USB |
-| `INSTALAR_EpsonReset.bat` | Instalador a Program Files (x86) |
-| `ABRIR_Panel_Moderno_v2.bat` | Panel moderno |
+| Archivo | Capa | Uso |
+|:---|:---|:---|
+| `AdjProg_Win10_x64ready.exe` | Motor | EXE con manifest embebido |
+| `AdjProg.exe` + DLLs | Motor | Kit RAW 1.0.1.1 |
+| `INICIAR_AdjProg_Win8_10_x64.bat` | Capa | Lanzador admin + compat |
+| `Doctor-USB.bat` / `.ps1` | Capa | Diagnóstico USB |
+| `INSTALAR_EpsonReset.bat` | Capa | Instalador |
+| `ABRIR_Panel_Moderno_v2.bat` | Capa | Panel moderno |
 
 ## Licencia
 
-Este repositorio se publica bajo la **licencia MIT** para el trabajo original de los mantenedores (documentación, scripts, instalador, Doctor USB, panel moderno y herramientas relacionadas).
+La **capa de usuario** (scripts, panel, instalador, docs) está bajo **MIT**.
 
 ```
 MIT License — Copyright (c) 2026 Reymundo (ricker72)
 ```
 
-📄 Texto completo: [LICENSE](./LICENSE)
+📄 [LICENSE](./LICENSE)
 
 > [!IMPORTANT]
-> La licencia MIT **no cubre** los binarios de terceros del Adjustment Program (`AdjProg.exe`, `AdjProg_Win10_x64ready.exe`, `apdadrv.dll`, `StrGene.dll`, etc.). Esos componentes son propiedad de sus respectivos titulares y se redistribuyen solo con fines de documentación y uso personal en equipos de tu propiedad. Ver [DISCLAIMER.md](./DISCLAIMER.md).
+> La licencia MIT **no cubre** el motor (`AdjProg*.exe`, `apdadrv.dll`, `StrGene.dll`). Ver [DISCLAIMER.md](./DISCLAIMER.md).
 
 ## Ayuda
 
@@ -130,5 +162,5 @@ Abre un [Issue](https://github.com/ricker72/Epson-Adjustment-Program/issues) con
 
 ---
 
-*Proyecto comunitario · No oficial de Epson · Licencia MIT (código propio) · Uso bajo tu responsabilidad*  
-[LICENSE](./LICENSE) · [DISCLAIMER.md](./DISCLAIMER.md)
+*Capa v2.0.0 · Motor RAW 1.0.1.1 · MIT (capa) · No oficial de Epson*  
+[ARCHITECTURE.md](./ARCHITECTURE.md) · [LICENSE](./LICENSE) · [DISCLAIMER.md](./DISCLAIMER.md)
