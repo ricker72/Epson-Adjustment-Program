@@ -117,8 +117,13 @@ Antes: `Doctor-USB.bat`.
 
 ## Tests automatizados
 
+El workflow **Windows validation** ejecuta las pruebas en Windows Server 2022 en cada PR hacia `main`, además de validar la sintaxis PowerShell y el XAML del launcher. Los logs quedan disponibles como artefacto de Actions.
+
+Guía: [docs/TESTING_WINDOWS.md](./docs/TESTING_WINDOWS.md) · [Estado del workflow](../../actions/workflows/windows-validation.yml)
+
 ```powershell
 .\tests\Run-AllTests.ps1
+.\scripts\analysis\Test-Xaml.ps1
 ```
 
 ## Documentación
