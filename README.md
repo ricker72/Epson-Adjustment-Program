@@ -20,6 +20,7 @@ lang: es
 ![Win](https://img.shields.io/badge/Windows-8_8.1_10_11-0078D6?style=for-the-badge&logo=windows&logoColor=white)
 ![USB](https://img.shields.io/badge/USB-2.0_3.x_C_Doctor-orange?style=for-the-badge&logo=usb&logoColor=white)
 ![Admin](https://img.shields.io/badge/Admin-Requerido-red?style=for-the-badge&logo=shield&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)
 
 </div>
 
@@ -48,6 +49,7 @@ lang: es
 - [Modelos](#-modelos-soportados)
 - [Inicio rápido](#-inicio-rápido-60-segundos)
 - [Documentación completa](#-documentación-completa)
+- [Licencia](#-licencia)
 - [Ayuda](#-ayuda)
 
 ## ¿De qué trata esta aplicación?
@@ -92,6 +94,7 @@ Antes del reset, ejecuta `Doctor-USB.bat` para diagnosticar el puerto USB.
 - [MANUAL_EPSON_RESET.md](./MANUAL_EPSON_RESET.md) — manual paso a paso
 - [Manual PDF](./Manual_Usuario_Epson_Reset_L1210-L5290.pdf)
 - [DISCLAIMER.md](./DISCLAIMER.md) — aviso legal completo
+- [LICENSE](./LICENSE) — licencia MIT
 
 ## Archivos principales
 
@@ -102,6 +105,19 @@ Antes del reset, ejecuta `Doctor-USB.bat` para diagnosticar el puerto USB.
 | `Doctor-USB.bat` / `.ps1` | Diagnóstico USB |
 | `INSTALAR_EpsonReset.bat` | Instalador a Program Files (x86) |
 | `ABRIR_Panel_Moderno_v2.bat` | Panel moderno |
+
+## Licencia
+
+Este repositorio se publica bajo la **licencia MIT** para el trabajo original de los mantenedores (documentación, scripts, instalador, Doctor USB, panel moderno y herramientas relacionadas).
+
+```
+MIT License — Copyright (c) 2026 Reymundo (ricker72)
+```
+
+📄 Texto completo: [LICENSE](./LICENSE)
+
+> [!IMPORTANT]
+> La licencia MIT **no cubre** los binarios de terceros del Adjustment Program (`AdjProg.exe`, `AdjProg_Win10_x64ready.exe`, `apdadrv.dll`, `StrGene.dll`, etc.). Esos componentes son propiedad de sus respectivos titulares y se redistribuyen solo con fines de documentación y uso personal en equipos de tu propiedad. Ver [DISCLAIMER.md](./DISCLAIMER.md).
 
 ## Ayuda
 
@@ -114,5 +130,5 @@ Abre un [Issue](https://github.com/ricker72/Epson-Adjustment-Program/issues) con
 
 ---
 
-*Proyecto comunitario · No oficial de Epson · Uso bajo tu responsabilidad*  
-[DISCLAIMER.md](./DISCLAIMER.md)
+*Proyecto comunitario · No oficial de Epson · Licencia MIT (código propio) · Uso bajo tu responsabilidad*  
+[LICENSE](./LICENSE) · [DISCLAIMER.md](./DISCLAIMER.md)
