@@ -1,1 +1,1 @@
-Obsoleto. El launcher en main incluye bootstrap que restaura el wizard v2.2 y aplica el boton Abrir Doctor-USB en el paso USB.
+Obsolete. See SECURITY.md and docs/STRUCTURE.md.

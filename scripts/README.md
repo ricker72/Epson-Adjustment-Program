@@ -1,25 +1,21 @@
 # Scripts (capa de usuario)
 
-Organización prevista de PowerShell y herramientas de la capa MIT.
-
 ```
 scripts/
-  runtime/    # Doctor-USB, Verificar-Instalacion, panel launcher
-  build/      # Build-Zip, Firmar-Setup, empaquetado
-  analysis/   # analyze_adjprog, checks PE / experimentales
+  runtime/   Doctor-USB.ps1, Verificar-Instalacion.ps1
+  build/     Build-Zip.ps1, Firmar-Setup.ps1, Check-Readme.ps1
+  analysis/  Test-Xaml.ps1
 ```
 
-## Estado actual
+Los `.bat` en la **raiz** del repo llaman a estas rutas. Los scripts resuelven la raiz del repo buscando `AdjProg*.exe` hacia arriba.
 
-Muchos `.ps1` siguen en la **raíz** del repo para no romper rutas de los `.bat` existentes.
-La migración debe hacerse **junto con** actualizar los launchers, por ejemplo:
+Ejemplos:
 
-```bat
-powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\runtime\Doctor-USB.ps1"
+```powershell
+.\scripts\runtime\Doctor-USB.ps1 -Fix
+.\scripts\runtime\Verificar-Instalacion.ps1
+.\scripts\build\Build-Zip.ps1
+.\scripts\build\Firmar-Setup.ps1
 ```
 
 Ver [docs/STRUCTURE.md](../docs/STRUCTURE.md).
-
-## Tests
-
-Las pruebas automatizadas están en [`tests/`](../tests/), no aquí.

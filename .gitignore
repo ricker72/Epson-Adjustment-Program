@@ -1,0 +1,32 @@
+# Runtime / local
+logs/
+dist/
+*.log
+.wizard_v221_ready
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+.venv/
+venv/
+
+# Backups & local binaries noise
+*.bak
+*.bak_*
+*.tmp
+*.temp
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Editor
+.vscode/
+.idea/
+*.swp
+
+# Optional local release copies (prefer GitHub Releases)
+# EpsonReset-v*.zip
