@@ -4,16 +4,17 @@
 param([switch]$Elevated)
 $ErrorActionPreference = 'SilentlyContinue'
 $Global:WizardRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
-$p1 = Join-Path $Global:WizardRoot 'Wizard-Part1.ps1'
-$p2 = Join-Path $Global:WizardRoot 'Wizard-Part2.ps1'
-if (-not (Test-Path $p1) -or -not (Test-Path $p2)) {
-    try {
-        Add-Type -AssemblyName PresentationFramework
-        [System.Windows.MessageBox]::Show("Faltan Wizard-Part1.ps1 / Wizard-Part2.ps1 en:`n$Global:WizardRoot") | Out-Null
-    } catch {
-        Write-Host "Faltan Wizard-Part1.ps1 / Wizard-Part2.ps1"
-    }
-    exit 1
+$parts = @('W0.ps1','W1.ps1','W2.ps1','W3.ps1')
+$missing = @()
+foreach ($p in $parts) {
+  if (-not (Test-Path (Join-Path $Global:WizardRoot $p))) { $missing += $p }
 }
-$code = (Get-Content -LiteralPath $p1 -Raw) + "`n" + (Get-Content -LiteralPath $p2 -Raw)
+if ($missing.Count -gt 0) {
+  try {
+    Add-Type -AssemblyName PresentationFramework
+    [System.Windows.MessageBox]::Show("Faltan: $($missing -join ', ')") | Out-Null
+  } catch { Write-Host "Faltan: $($missing -join ', ')" }
+  exit 1
+}
+$code = ($parts | ForEach-Object { Get-Content -LiteralPath (Join-Path $Global:WizardRoot $_) -Raw }) -join "`n"
 Invoke-Expression $code
