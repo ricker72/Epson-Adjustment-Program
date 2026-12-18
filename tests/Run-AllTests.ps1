@@ -3,7 +3,7 @@ $ErrorActionPreference = 'Continue'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $failed = 0
 
-Write-Host "Epson Reset — automated tests (layer v2.x / motor RAW 1.0.1.1)" -ForegroundColor Cyan
+Write-Host 'Epson Reset — automated tests (layer v2.x / motor RAW 1.0.1.1)' -ForegroundColor Cyan
 $root = Split-Path -Parent $here
 Write-Host ('Root: {0}' -f $root)
 
@@ -23,9 +23,10 @@ foreach ($s in $suites) {
     if ($LASTEXITCODE -ne 0) { $failed++ }
 }
 
-Write-Host "`n==============================" -ForegroundColor Cyan
+Write-Host ''
+Write-Host '==============================' -ForegroundColor Cyan
 if ($failed -eq 0) {
-    Write-Host "ALL SUITES PASSED" -ForegroundColor Green
+    Write-Host 'ALL SUITES PASSED' -ForegroundColor Green
     exit 0
 } else {
     Write-Host ('{0} suite(s) FAILED' -f $failed) -ForegroundColor Red
