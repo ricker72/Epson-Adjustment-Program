@@ -1,0 +1,208 @@
+name: Phase 0 baseline evidence
+
+on:
+  push:
+    branches:
+      - ci/windows-validation-workflows
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase-0-baseline-evidence
+  cancel-in-progress: false
+
+jobs:
+  capture-baseline:
+    name: Capture original Windows baseline (read-only)
+    runs-on: windows-2022
+    timeout-minutes: 25
+    env:
+      BASELINE_SHA: e493300e9e9cfd735cee9d44c0f1a6520242e608
+    steps:
+      - name: Checkout exact original baseline
+        uses: actions/checkout@v4
+        with:
+          ref: e493300e9e9cfd735cee9d44c0f1a6520242e608
+          path: baseline
+          fetch-depth: 0
+
+      - name: Verify baseline identity and runner
+        shell: powershell
+        run: |
+          $actual = (git -C baseline rev-parse HEAD).Trim()
+          if ($actual -ne $env:BASELINE_SHA) {
+            throw "Baseline mismatch. Expected $env:BASELINE_SHA, got $actual"
+          }
+          New-Item -ItemType Directory -Force -Path artifacts | Out-Null
+          $runner = Get-CimInstance Win32_OperatingSystem
+          $metadata = [ordered]@{
+            baseline_commit = $actual
+            captured_utc = (Get-Date).ToUniversalTime().ToString('o')
+            runner_image = $env:ImageOS
+            os_caption = $runner.Caption
+            os_version = $runner.Version
+            os_architecture = $runner.OSArchitecture
+            powershell_version = $PSVersionTable.PSVersion.ToString()
+            collection_only = $true
+            binaries_executed = $false
+          }
+          $metadata | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath artifacts\baseline-metadata.json -Encoding UTF8
+          Write-Host "BASELINE_SHA=$actual"
+          $metadata | Format-List | Out-String | Write-Host
+
+      - name: Run baseline PowerShell suites without modifying the checkout
+        shell: powershell
+        run: |
+          $root = (Resolve-Path baseline).Path
+          $testFile = Join-Path $root 'tests\Run-AllTests.ps1'
+          $testLog = Join-Path $PWD 'artifacts\Run-AllTests.log'
+          $testOutput = @(& "$PSHOME\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File $testFile 2>&1)
+          $testExit = $LASTEXITCODE
+          $testOutput | Out-File -LiteralPath $testLog -Encoding UTF8
+          $testText = $testOutput -join [Environment]::NewLine
+          $testRecord = [ordered]@{
+            command = 'tests/Run-AllTests.ps1'
+            exit_code = $testExit
+            pass_assertions = ([regex]::Matches($testText, '\[PASS\]')).Count
+            fail_assertions = ([regex]::Matches($testText, '\[FAIL\]')).Count
+            skip_markers = ([regex]::Matches($testText, '\[SKIP\]')).Count
+            status = if ($testExit -eq 0) { 'PASS' } else { 'FAIL' }
+          }
+          $testRecord | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath artifacts\Run-AllTests-result.json -Encoding UTF8
+          Write-Host ($testOutput | Out-String)
+          Write-Host "BASELINE_RUN_ALL_TESTS_EXIT=$testExit"
+          Write-Host "BASELINE_ASSERTIONS_PASS=$($testRecord.pass_assertions)"
+          Write-Host "BASELINE_ASSERTIONS_FAIL=$($testRecord.fail_assertions)"
+          Write-Host "BASELINE_SKIP_MARKERS=$($testRecord.skip_markers)"
+
+      - name: Run baseline XAML validation separately
+        shell: powershell
+        run: |
+          $root = (Resolve-Path baseline).Path
+          $xamlFile = Join-Path $root 'scripts\analysis\Test-Xaml.ps1'
+          $xamlLog = Join-Path $PWD 'artifacts\Test-Xaml.log'
+          $xamlOutput = @(& "$PSHOME\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File $xamlFile 2>&1)
+          $xamlExit = $LASTEXITCODE
+          $xamlOutput | Out-File -LiteralPath $xamlLog -Encoding UTF8
+          $xamlRecord = [ordered]@{
+            command = 'scripts/analysis/Test-Xaml.ps1'
+            exit_code = $xamlExit
+            status = if ($xamlExit -eq 0) { 'PASS' } else { 'FAIL' }
+          }
+          $xamlRecord | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath artifacts\Test-Xaml-result.json -Encoding UTF8
+          Write-Host ($xamlOutput | Out-String)
+          Write-Host "BASELINE_XAML_EXIT=$xamlExit"
+
+      - name: Capture Authenticode and PE metadata for repository and ZIP binaries
+        shell: powershell
+        run: |
+          $root = (Resolve-Path baseline).Path
+          $sha = $env:BASELINE_SHA
+          $tracked = @(& git -C $root ls-tree -r --name-only $sha)
+          $candidates = @($tracked | Where-Object {
+            $_ -match '(?i)\.(exe|dll)$' -or $_ -match '(?i)\.exe\.bak[^/]*$'
+          })
+          $items = New-Object System.Collections.Generic.List[object]
+
+          foreach ($relative in $candidates) {
+            $full = Join-Path $root ($relative -replace '/', '\')
+            if (-not (Test-Path -LiteralPath $full -PathType Leaf)) {
+              throw "Tracked binary missing from baseline checkout: $relative"
+            }
+            $items.Add([pscustomobject]@{
+              SourceContainer = 'git:' + $sha
+              RelativePath = $relative
+              FullPath = $full
+            })
+          }
+
+          $zipPaths = @($tracked | Where-Object { $_ -match '(?i)\.zip$' })
+          foreach ($zipRelative in $zipPaths) {
+            $zipFull = Join-Path $root ($zipRelative -replace '/', '\')
+            $destination = Join-Path $PWD ('artifacts\expanded-' + [guid]::NewGuid().ToString('N'))
+            Expand-Archive -LiteralPath $zipFull -DestinationPath $destination -Force
+            $inside = Get-ChildItem -LiteralPath $destination -Recurse -File | Where-Object {
+              $_.Extension -match '^(?i)\.(exe|dll)$' -or $_.Name -match '(?i)\.exe\.bak[^/]*$'
+            }
+            foreach ($file in $inside) {
+              $relativeInside = $file.FullName.Substring($destination.Length).TrimStart('\','/')
+              $items.Add([pscustomobject]@{
+                SourceContainer = 'zip:' + $zipRelative
+                RelativePath = $relativeInside
+                FullPath = $file.FullName
+              })
+            }
+          }
+
+          if ($items.Count -eq 0) { throw 'No EXE/DLL/backup binaries found to inspect.' }
+
+          $records = foreach ($item in $items) {
+            $signature = Get-AuthenticodeSignature -LiteralPath $item.FullPath
+            $hash = Get-FileHash -LiteralPath $item.FullPath -Algorithm SHA256
+            $version = [System.Diagnostics.FileVersionInfo]::GetVersionInfo($item.FullPath)
+            $signer = $signature.SignerCertificate
+            $timestamp = $signature.TimeStamperCertificate
+            [pscustomobject]@{
+              SourceContainer = $item.SourceContainer
+              RelativePath = $item.RelativePath
+              FileName = [System.IO.Path]::GetFileName($item.FullPath)
+              SizeBytes = (Get-Item -LiteralPath $item.FullPath).Length
+              SHA256 = $hash.Hash.ToLowerInvariant()
+              AuthenticodeStatus = [string]$signature.Status
+              AuthenticodeStatusMessage = $signature.StatusMessage
+              SignerSubject = if ($signer) { $signer.Subject } else { $null }
+              SignerIssuer = if ($signer) { $signer.Issuer } else { $null }
+              SignerThumbprint = if ($signer) { $signer.Thumbprint } else { $null }
+              SignerNotBeforeUtc = if ($signer) { $signer.NotBefore.ToUniversalTime().ToString('o') } else { $null }
+              SignerNotAfterUtc = if ($signer) { $signer.NotAfter.ToUniversalTime().ToString('o') } else { $null }
+              TimestampSubject = if ($timestamp) { $timestamp.Subject } else { $null }
+              TimestampThumbprint = if ($timestamp) { $timestamp.Thumbprint } else { $null }
+              CompanyNameResource = $version.CompanyName
+              ProductNameResource = $version.ProductName
+              FileDescriptionResource = $version.FileDescription
+              FileVersionResource = $version.FileVersion
+              ProductVersionResource = $version.ProductVersion
+              OriginalFilenameResource = $version.OriginalFilename
+              LegalCopyrightResource = $version.LegalCopyright
+            }
+          }
+
+          $records | ConvertTo-Json -Depth 7 | Set-Content -LiteralPath artifacts\Authenticode-and-PE-metadata.json -Encoding UTF8
+          $records | Export-Csv -LiteralPath artifacts\Authenticode-and-PE-metadata.csv -NoTypeInformation -Encoding UTF8
+          $records | Select-Object SourceContainer,RelativePath,SizeBytes,SHA256,AuthenticodeStatus,SignerSubject,CompanyNameResource,ProductNameResource,FileVersionResource | Format-Table -AutoSize | Out-String -Width 240 | Tee-Object -FilePath artifacts\Authenticode-summary.txt | Write-Host
+          Write-Host "AUTHENTICODE_RECORDS=$($records.Count)"
+          Write-Host 'Note: PE version resources are self-declared metadata; they do not establish acquisition provenance or redistribution rights.'
+
+      - name: Write evidence summary
+        if: always()
+        shell: powershell
+        run: |
+          $summary = @'
+          # Phase 0 baseline evidence
+
+          - Baseline checkout: e493300e9e9cfd735cee9d44c0f1a6520242e608
+          - Runner: Windows Server 2022 (windows-2022)
+          - The baseline checkout is read-only for this workflow; the executable and DLL payloads are inspected, never launched.
+          - Run-AllTests.ps1 and Test-Xaml.ps1 results are recorded in separate JSON/log files.
+          - Authenticode status, SHA-256, file version resources, and ZIP-contained EXE/DLL entries are recorded in JSON/CSV.
+          - A successful evidence-collection job does not mean the baseline tests passed or that a binary is safe or licensed.
+          - Embedded PE version strings are self-declared metadata, not proof of origin or redistribution rights.
+          '@
+          $summary | Set-Content -LiteralPath artifacts\README.md -Encoding UTF8
+          if (Test-Path artifacts\Run-AllTests-result.json) {
+            Get-Content artifacts\Run-AllTests-result.json -Raw | Add-Content $env:GITHUB_STEP_SUMMARY
+          }
+          if (Test-Path artifacts\Test-Xaml-result.json) {
+            Get-Content artifacts\Test-Xaml-result.json -Raw | Add-Content $env:GITHUB_STEP_SUMMARY
+          }
+          Get-Content artifacts\README.md | Add-Content $env:GITHUB_STEP_SUMMARY
+
+      - name: Upload baseline evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase-0-baseline-windows-evidence
+          path: artifacts/
+          if-no-files-found: error
+          retention-days: 90
