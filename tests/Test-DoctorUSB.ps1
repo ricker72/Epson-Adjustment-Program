@@ -22,8 +22,9 @@ function Assert-True($cond, $msg) {
 Write-Host "`n=== Test-DoctorUSB ===" -ForegroundColor Cyan
 
 # Layer scripts exist
-$doctor = Join-Path $root 'Doctor-USB.ps1'
+$doctor = Join-Path $root 'scripts\runtime\Doctor-USB.ps1'
 Assert-True (Test-Path $doctor) 'Doctor-USB.ps1 exists'
+Assert-True (Test-Path (Join-Path $root 'Doctor-USB.ps1')) 'root compatibility shim exists'
 Assert-True (Test-Path (Join-Path $root 'Doctor-USB.bat')) 'Doctor-USB.bat exists'
 Assert-True (Test-Path (Join-Path $root 'Verificar-Instalacion.ps1')) 'Verificar-Instalacion.ps1 exists'
 

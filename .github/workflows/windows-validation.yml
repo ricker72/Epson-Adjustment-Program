@@ -1,0 +1,75 @@
+name: Windows validation
+
+on:
+  push:
+    branches: [main, "ci/**", "fix/**", "feature/**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  powershell-tests:
+    name: PowerShell tests (Windows)
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show runner versions
+        shell: powershell
+        run: |
+          $PSVersionTable | Format-List
+          Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version, OSArchitecture | Format-List
+
+      - name: Validate PowerShell syntax
+        shell: powershell
+        run: |
+          $files = Get-ChildItem -Path . -Filter '*.ps1' -Recurse -File |
+            Where-Object { $_.FullName -notmatch '[\\/](\.git|dist|build|vendor)[\\/]' }
+          if (-not $files) { throw 'No se encontraron scripts PowerShell para validar.' }
+          $errors = @()
+          foreach ($file in $files) {
+            $tokens = $null
+            $parseErrors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile(
+              $file.FullName, [ref]$tokens, [ref]$parseErrors
+            )
+            foreach ($item in $parseErrors) {
+              $errors += "$($file.FullName): $($item.Message) (line $($item.Extent.StartLineNumber))"
+            }
+          }
+          if ($errors.Count) {
+            $errors | ForEach-Object { Write-Error $_ }
+            throw "$($errors.Count) PowerShell syntax error(s)."
+          }
+          Write-Host "Syntax OK: $($files.Count) PowerShell files."
+
+      - name: Run hardware-independent test suites
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory -Force -Path artifacts | Out-Null
+          & .\tests\Run-AllTests.ps1 2>&1 | Tee-Object -FilePath .\artifacts\powershell-tests.log
+          if ($LASTEXITCODE -ne 0) { throw "Run-AllTests failed with exit code $LASTEXITCODE" }
+
+      - name: Validate modern launcher XAML
+        shell: powershell
+        run: |
+          & powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\analysis\Test-Xaml.ps1 2>&1 | Tee-Object -FilePath .\artifacts\xaml-tests.log
+          if ($LASTEXITCODE -ne 0) { throw "XAML validation failed with exit code $LASTEXITCODE" }
+
+      - name: Upload test logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-test-logs
+          path: artifacts/
+          if-no-files-found: ignore
+          retention-days: 14
