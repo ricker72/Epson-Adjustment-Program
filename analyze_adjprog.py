@@ -47,26 +47,26 @@ if size_of_optional_header > 0:
         print('  => PE32 (32-bit)')
     elif opt_magic == 0x20B:
         print('  => PE32+ (64-bit)')
-    
+
     sub_system = int.from_bytes(header[opt_off+0x0E:opt_off+0x10], 'little')
     print('SubSystem: ' + str(sub_system))
     if sub_system == 2:
         print('  => WINDOWS (GUI)')
     elif sub_system == 3:
         print('  => CONSOLE (CUI)')
-    
+
     image_base = int.from_bytes(header[opt_off+0x18:opt_off+0x20], 'little')
     print('ImageBase: 0x' + format(image_base, '016X'))
     section_align = int.from_bytes(header[opt_off+0x20:opt_off+0x24], 'little')
     print('SectionAlignment: 0x' + format(section_align, '08X'))
     file_align = int.from_bytes(header[opt_off+0x28:opt_off+0x2C], 'little')
     print('FileAlignment: 0x' + format(file_align, '08X'))
-    
+
     size_image = int.from_bytes(header[opt_off+0x38:opt_off+0x3C], 'little')
     print('SizeOfImage: 0x' + format(size_image, '08X'))
     size_headers = int.from_bytes(header[opt_off+0x3C:opt_off+0x40], 'little')
     print('SizeOfHeaders: 0x' + format(size_headers, '08X'))
-    
+
     clr_header = int.from_bytes(header[opt_off+0x58:opt_off+0x5C], 'little')
     print('CLR Runtime Header: 0x' + format(clr_header, '08X'))
     if clr_header != 0:
