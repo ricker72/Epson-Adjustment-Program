@@ -95,3 +95,5 @@ jobs:
           ./scripts/runtime/Get-EWR.ps1
           pwsh -NoProfile -File ./tests/Test-EWR.ps1
           if ($LASTEXITCODE -ne 0) { throw 'Test-EWR failed' }
+          pwsh -NoProfile -File ./tests/Test-Maintenance.ps1
+          if ($LASTEXITCODE -ne 0) { throw 'Test-Maintenance failed' }

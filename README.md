@@ -108,6 +108,7 @@ Guía completa: [docs/STRUCTURE.md](./docs/STRUCTURE.md)
 Además del AdjProg clásico (L1210–L5290), la capa **v2.3.0** integra el motor de código abierto
 [EWR](https://github.com/RxNaison/Epson-Waste-Reset) (Apache-2.0): doble clic en **`EWR-Reset.bat`** →
 detectar → estado → simulacro → reinicio con respaldo y verificación. Descarga fijada por SHA-256, sin `Unblock-File`.
+Tras reiniciar, **Doctor USB avisa que hay que revisar las almohadillas** y recuerda alineación de cabezal y limpieza de rodillos ([docs/MANTENIMIENTO.md](./docs/MANTENIMIENTO.md)).  
 Guía: [docs/EWR_INTEGRACION.md](./docs/EWR_INTEGRACION.md) · Avisos: [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)
 
 ## Inicio rápido (60 segundos)

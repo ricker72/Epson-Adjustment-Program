@@ -1,8 +1,8 @@
 {
   "component": "layer",
-  "version": "2.3.0",
-  "semver": "2.3.0",
-  "codename": "Open engine (EWR)",
+  "version": "2.4.0",
+  "semver": "2.4.0",
+  "codename": "Maintenance advisor",
   "requires_motor": "RAW 1.0.1.1",
   "files": [
     "Doctor-USB.ps1",
@@ -24,10 +24,18 @@
     "scripts/runtime/Export-SupportBundle.ps1",
     "motor/EWR.json",
     "THIRD_PARTY_NOTICES.md",
-    "docs/EWR_INTEGRACION.md"
+    "docs/EWR_INTEGRACION.md",
+    "scripts/runtime/Maintenance.ps1",
+    "maintenance/schedule.json",
+    "docs/MANTENIMIENTO.md"
   ],
   "license": "MIT",
   "changelog": [
+    {
+      "version": "2.4.0",
+      "date": "2026-12",
+      "summary": "Doctor USB (seccion 8) y el reinicio con EWR avisan que reiniciar el contador no limpia las almohadillas y recuerdan revisar almohadillas, alinear cabezal, probar inyectores y limpiar rodillos por impresiones/copias o fecha; registro local y calendario editable (maintenance/schedule.json)."
+    },
     {
       "version": "2.3.0",
       "date": "2026-12",

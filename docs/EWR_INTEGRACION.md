@@ -43,7 +43,7 @@ Verificación de procedencia adicional (opcional): `gh attestation verify EWR-v1
 
 ## Importante
 
-- Reiniciar el contador **no limpia ni cambia la almohadilla física**. Si está saturada, la tinta puede derramarse: reemplácela o límpiela.
+- Reiniciar el contador **no limpia ni cambia la almohadilla física** (ver [MANTENIMIENTO.md](./MANTENIMIENTO.md): Doctor USB y el reinicio te lo recuerdan). Si está saturada, la tinta puede derramarse: reemplácela o límpiela.
 - Algunos modelos recientes bloquean la EEPROM por red: EWR lo indica y no escribe. Use USB.
 - Si su impresora no está en la base de datos, EWR ofrece `--find-key`, `--find-addresses` y `--dump` (consulte su README) y el paquete de soporte ayuda a reportarlo.
 - Uso bajo su propia responsabilidad; puede afectar la garantía. Ver `DISCLAIMER.md`.

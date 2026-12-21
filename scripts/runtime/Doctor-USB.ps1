@@ -1,5 +1,5 @@
 # Doctor-USB.ps1 - capa runtime (scripts/runtime)
-param([switch]$Quick, [switch]$Fix)
+param([switch]$Quick, [switch]$Fix, [ValidateSet('es','en')][string]$Lang = 'es')
 $ErrorActionPreference = 'SilentlyContinue'
 $ScriptDir = if ($PSScriptRoot) { $PSScriptRoot } else { Split-Path -Parent $MyInvocation.MyCommand.Path }
 function Resolve-RepoRoot([string]$Start) {
@@ -73,5 +73,14 @@ Write-Host "USB-A 2.0 negro trasero + USB-B <2m = IDEAL."
 Write-Host "USB-A 3.x azul = directo sin hub + Selective Suspend OFF."
 Write-Host "USB-C/Thunderbolt/USB4/Dock = adaptador CON DATOS + hub con corriente; mejor usa A 2.0."
 Write-Host "Hub sin corriente / cable de movil = FALLA. WiFi/WSD/TCP = NO sirve, usa USB001."
+Section "8. Mantenimiento despues de reiniciar el contador"
+$maint = Join-Path $ScriptDir 'Maintenance.ps1'
+if (Test-Path -LiteralPath $maint) {
+  try { & $maint -Action Advice -Lang $Lang -Brief } catch { WARN "No se pudo leer el plan de mantenimiento: $_" }
+  Write-Host "Plan completo: powershell -File scripts\runtime\Maintenance.ps1   |   Registrar: ... -Action Record -Task head_alignment -Pages <contador>"
+} else {
+  WARN "Reiniciar el contador NO limpia ni cambia las almohadillas de tinta residual: revisalas (o la caja de mantenimiento) antes de seguir imprimiendo."
+  WARN "Cada cierto numero de impresiones o copias haz alineacion de cabezal y limpieza de rodillos (Maintenance.ps1 no esta disponible)."
+}
 Write-Host "`nRepo root: $Base"
 Write-Host "RESUMEN: USB-B directo 2.0, Doctor -Fix, Panel Moderno, motor en raiz del repo."

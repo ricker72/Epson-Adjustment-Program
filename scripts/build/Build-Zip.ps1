@@ -21,6 +21,7 @@ $rel = @(
   'INSTALAR_EpsonReset.bat','ABRIR_Panel_Moderno_v2.bat',
   'EpsonReset.iss','scripts\build\Firmar-Setup.ps1','scripts\runtime\Verificar-Instalacion.ps1',
   'scripts\runtime\Get-EWR.ps1','scripts\runtime\Invoke-EWR.ps1','scripts\runtime\Export-SupportBundle.ps1',
+  'scripts\runtime\Maintenance.ps1','maintenance\schedule.json',
   'motor\EWR.json','Motores\EWR\LICENSE-EWR-Apache-2.0.txt','EpsonReset-Menu.ps1','EWR-Reset.bat',
   'THIRD_PARTY_NOTICES.md','SECURITY.md','docs\DISCLAIMER.md','README.md'
 )

@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "disclaimer_es": "Los intervalos son recomendaciones generales y conservadoras de esta capa, NO cifras oficiales de Epson. El uso real (tinta, tipo de papel, polvo, mascotas, humedad) cambia los plazos. Consulte el manual de su modelo. Puede editar este archivo.",
+  "disclaimer_en": "Intervals are general, conservative recommendations from this layer, NOT official Epson figures. Real use (ink, paper type, dust, pets, humidity) changes them. Check your model manual. You may edit this file.",
+  "core_warning_es": [
+    "Reiniciar el contador NO limpia ni cambia las almohadillas de tinta residual: solo pone en cero un numero.",
+    "Revise las almohadillas (o la caja de mantenimiento, segun su modelo) ANTES de seguir imprimiendo: si estan saturadas la tinta puede gotear dentro y debajo de la impresora.",
+    "Senales de saturacion: olor fuerte a tinta, manchas bajo la impresora, tinta en el fondo o en la bandeja.",
+    "Despues de reiniciar, cada cierto numero de impresiones o copias haga alineacion de cabezal y limpieza de rodillos (ver el plan de mantenimiento)."
+  ],
+  "core_warning_en": [
+    "Resetting the counter does NOT clean or replace the waste ink pads: it only zeroes a number.",
+    "Check the pads (or the maintenance box, depending on your model) BEFORE printing again: if saturated, ink can leak inside and under the printer.",
+    "Signs of saturation: strong ink smell, stains under the printer, ink on the bottom or in the tray.",
+    "After a reset, every so many prints or copies do a head alignment and roller cleaning (see the maintenance plan)."
+  ],
+  "tasks": [
+    {
+      "id": "pad_check",
+      "interval_pages": 3000,
+      "interval_days": 90,
+      "after_reset": true,
+      "name_es": "Revisar almohadillas / caja de mantenimiento",
+      "name_en": "Check waste pads / maintenance box",
+      "how_es": "Con la impresora apagada, busque tinta en la caja de mantenimiento o el area de almohadillas segun el manual de su modelo. Si estan empapadas, cambielas o limpielas (servicio tecnico si no son accesibles).",
+      "how_en": "With the printer off, inspect the maintenance box or pad area as per your model manual. If soaked, replace or clean them (service centre if not user-accessible)."
+    },
+    {
+      "id": "head_alignment",
+      "interval_pages": 2000,
+      "interval_days": 90,
+      "name_es": "Alineacion del cabezal",
+      "name_en": "Print head alignment",
+      "how_es": "Desde el panel o el controlador de Windows: Preferencias > Mantenimiento > Alineacion de cabezales. Use papel normal. Repita si las lineas salen desalineadas o tras mover la impresora o limpiar el cabezal.",
+      "how_en": "From the panel or the Windows driver: Preferences > Maintenance > Print Head Alignment. Use plain paper. Repeat if lines look misaligned or after moving the printer or cleaning the head."
+    },
+    {
+      "id": "nozzle_check",
+      "interval_pages": 500,
+      "interval_days": 30,
+      "name_es": "Prueba de inyectores",
+      "name_en": "Nozzle check",
+      "how_es": "Controlador > Mantenimiento > Comprobacion de inyectores. Si faltan lineas, haga una limpieza de cabezal (gasta tinta que va a las almohadillas; no abuse).",
+      "how_en": "Driver > Maintenance > Nozzle Check. If lines are missing, run a head cleaning (it uses ink that goes to the pads; do not overdo it)."
+    },
+    {
+      "id": "feed_rollers",
+      "interval_pages": 5000,
+      "interval_days": 180,
+      "name_es": "Limpieza de rodillos de papel",
+      "name_en": "Paper feed roller cleaning",
+      "how_es": "Apague y desconecte. Limpie los rodillos de goma con un pano sin pelusa apenas humedecido en agua, sin solventes y sin que entre liquido. Si el papel se atasca o se jala doble, hagalo antes.",
+      "how_en": "Power off and unplug. Wipe the rubber rollers with a lint-free cloth barely dampened with water, no solvents and no liquid getting inside. If paper jams or double-feeds, do it sooner."
+    },
+    {
+      "id": "adf_rollers",
+      "interval_pages": 5000,
+      "interval_days": 180,
+      "applies_to": "adf",
+      "name_es": "Rodillos del alimentador de copias/escaner (ADF)",
+      "name_en": "Copy/scan feeder (ADF) rollers",
+      "how_es": "Solo si su modelo tiene alimentador automatico. Mismo cuidado que los rodillos de papel; limpie tambien el vidrio del escaner.",
+      "how_en": "Only if your model has an automatic feeder. Same care as the paper rollers; also clean the scanner glass."
+    }
+  ]
+}

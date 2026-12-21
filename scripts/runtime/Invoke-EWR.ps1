@@ -99,6 +99,11 @@ switch ($Action) {
             Write-Host ''
             Write-Host '[OK] Reinicio verificado. APAGUE la impresora con su boton fisico y vuelva a encenderla para confirmar el cambio.' -ForegroundColor Green
             Write-Host '     Respaldo de los bytes anteriores: Motores\EWR\backups\'
+            $maint = Join-Path $PSScriptRoot 'Maintenance.ps1'
+            if (Test-Path -LiteralPath $maint) {
+                & $maint -Action Record -Task counter_reset | Out-Null
+                & $maint -Action Advice -Brief
+            }
         } else {
             Write-Host "[ERROR] El reinicio no se completo (codigo $c). Revise el log y use 'Paquete de soporte' si necesita ayuda." -ForegroundColor Red
         }
