@@ -22,7 +22,25 @@ $rel = @(
   'EpsonReset.iss','scripts\build\Firmar-Setup.ps1','scripts\runtime\Verificar-Instalacion.ps1',
   'SECURITY.md','docs\DISCLAIMER.md','README.md'
 )
-$files = $rel | ForEach-Object { Join-Path $Src $_ } | Where-Object { Test-Path $_ }
-if (Test-Path $Dst) { Remove-Item $Dst -Force }
-Compress-Archive -LiteralPath $files -DestinationPath $Dst
+# Fail closed: every listed file must exist, otherwise the ZIP would be incomplete.
+$missing = $rel | Where-Object { -not (Test-Path (Join-Path $Src $_)) }
+if ($missing) {
+  Write-Host 'ERROR: faltan archivos requeridos para el paquete:' -ForegroundColor Red
+  $missing | ForEach-Object { Write-Host ('  - {0}' -f $_) -ForegroundColor Red }
+  exit 1
+}
+# Stage with the repo-relative layout so scripts\runtime\... keeps its folder
+# (Compress-Archive -LiteralPath on files alone flattens everything to the ZIP root).
+$stage = Join-Path ([System.IO.Path]::GetTempPath()) ('EpsonReset-stage-' + [guid]::NewGuid().ToString('N'))
+try {
+  foreach ($r in $rel) {
+    $target = Join-Path $stage $r
+    New-Item -ItemType Directory -Path (Split-Path -Parent $target) -Force | Out-Null
+    Copy-Item -LiteralPath (Join-Path $Src $r) -Destination $target
+  }
+  if (Test-Path $Dst) { Remove-Item $Dst -Force }
+  Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $Dst
+} finally {
+  if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
+}
 Get-Item $Dst | Select-Object FullName, Length, LastWriteTime | Format-List | Out-String -Width 200 | Write-Host
