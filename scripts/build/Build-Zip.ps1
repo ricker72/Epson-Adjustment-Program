@@ -17,7 +17,7 @@ $Dst = Join-Path $Dist 'EpsonReset-layer-Win8-10-11-USB.zip'
 $rel = @(
   'AdjProg_Win10_x64ready.exe','AdjProg.exe','apdadrv.dll','StrGene.dll',
   'AdjProg_Modern_Launcher.ps1',
-  'scripts\runtime\Doctor-USB.ps1','Doctor-USB.bat',
+  'scripts\runtime\Doctor-USB.ps1','Doctor-USB.ps1','Doctor-USB.bat',
   'INSTALAR_EpsonReset.bat','ABRIR_Panel_Moderno_v2.bat',
   'EpsonReset.iss','scripts\build\Firmar-Setup.ps1','scripts\runtime\Verificar-Instalacion.ps1',
   'SECURITY.md','docs\DISCLAIMER.md','README.md'
