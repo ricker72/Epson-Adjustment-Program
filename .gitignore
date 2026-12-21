@@ -30,3 +30,11 @@ Desktop.ini
 
 # Optional local release copies (prefer GitHub Releases)
 # EpsonReset-v*.zip
+
+# EWR engine (downloaded and verified by scripts/runtime/Get-EWR.ps1; do not commit)
+Motores/EWR/ewr.exe
+Motores/EWR/database.json
+Motores/EWR/backups/
+Motores/EWR/ewr_trace.log
+Motores/EWR/*.dump
+support-bundle-*.zip

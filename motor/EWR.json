@@ -1,0 +1,17 @@
+{
+  "component": "motor-secondary",
+  "id": "EWR 1.6.2",
+  "label": "EWR (Epson Waste Reset) - open source reset engine",
+  "upstream": "https://github.com/RxNaison/Epson-Waste-Reset",
+  "license": "Apache-2.0",
+  "tag": "v1.6.2",
+  "asset": "EWR-v1.6.2-win.zip",
+  "url": "https://github.com/RxNaison/Epson-Waste-Reset/releases/download/v1.6.2/EWR-v1.6.2-win.zip",
+  "sha256_zip": "57f6389c56b97053bde56b02b9a56dfba60502bb5f2627876c3826436beff7e9",
+  "files": {
+    "ewr.exe": "e1497d08a82ac54ef8904eef2da31cb09a59a06bd7fc6461a4aba6c5d308aafd",
+    "database.json": "7b54a46ba90aeeab52a584cbe0076c45b71bd906c7cda0a8fde311ad08113658"
+  },
+  "install_dir": "Motores/EWR",
+  "notes": "database.json may legitimately change after install because EWR refreshes it itself (OTA); only ewr.exe is pinned at run time. Verify provenance with: gh attestation verify EWR-v1.6.2-win.zip -R RxNaison/Epson-Waste-Reset"
+}

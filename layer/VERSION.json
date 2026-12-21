@@ -1,8 +1,8 @@
 {
   "component": "layer",
-  "version": "2.2.0",
-  "semver": "2.2.0",
-  "codename": "Guided wizard",
+  "version": "2.3.0",
+  "semver": "2.3.0",
+  "codename": "Open engine (EWR)",
   "requires_motor": "RAW 1.0.1.1",
   "files": [
     "Doctor-USB.ps1",
@@ -16,10 +16,23 @@
     "Verificar-Instalacion.ps1",
     "Firmar-Setup.ps1",
     "Fix_Win8_10_x64.reg",
-    "docs/WIZARD_PANEL_MODERNO.md"
+    "docs/WIZARD_PANEL_MODERNO.md",
+    "EpsonReset-Menu.ps1",
+    "EWR-Reset.bat",
+    "scripts/runtime/Get-EWR.ps1",
+    "scripts/runtime/Invoke-EWR.ps1",
+    "scripts/runtime/Export-SupportBundle.ps1",
+    "motor/EWR.json",
+    "THIRD_PARTY_NOTICES.md",
+    "docs/EWR_INTEGRACION.md"
   ],
   "license": "MIT",
   "changelog": [
+    {
+      "version": "2.3.0",
+      "date": "2026-12",
+      "summary": "Integra el motor abierto EWR 1.6.2 (Apache-2.0, ~1450 modelos) con descarga verificada por SHA-256, simulacro + confirmacion + respaldo, menu ES/EN, busqueda de modelo y paquete de soporte con datos redactados; corrige instalador, Build-Zip y runner de tests."
+    },
     {
       "version": "2.2.0",
       "date": "2026-12",

@@ -103,6 +103,13 @@ Guía completa: [docs/STRUCTURE.md](./docs/STRUCTURE.md)
 > [!CAUTION]
 > Elige el modelo **exacto**. `L3250 ≠ L3251`.
 
+## 🆕 Motor abierto EWR (≈1450 modelos)
+
+Además del AdjProg clásico (L1210–L5290), la capa **v2.3.0** integra el motor de código abierto
+[EWR](https://github.com/RxNaison/Epson-Waste-Reset) (Apache-2.0): doble clic en **`EWR-Reset.bat`** →
+detectar → estado → simulacro → reinicio con respaldo y verificación. Descarga fijada por SHA-256, sin `Unblock-File`.
+Guía: [docs/EWR_INTEGRACION.md](./docs/EWR_INTEGRACION.md) · Avisos: [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)
+
 ## Inicio rápido (60 segundos)
 
 1. USB impresora → PC y enciende.

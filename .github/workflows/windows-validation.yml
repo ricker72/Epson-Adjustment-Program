@@ -52,6 +52,15 @@ jobs:
           }
           Write-Host "Syntax OK: $($files.Count) PowerShell files."
 
+      - name: Install and verify EWR engine (pinned SHA-256)
+        shell: powershell
+        run: |
+          & powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\runtime\Get-EWR.ps1
+          if ($LASTEXITCODE -ne 0) { throw "Get-EWR failed with exit code $LASTEXITCODE" }
+          $out = & .\Motores\EWR\ewr.exe --help 2>&1 | Out-String
+          if ([string]::IsNullOrWhiteSpace($out)) { throw 'ewr.exe --help produced no output (binary did not start).' }
+          Write-Host $out.Substring(0, [Math]::Min(600, $out.Length))
+
       - name: Run hardware-independent test suites
         shell: powershell
         run: |
@@ -73,3 +82,16 @@ jobs:
           path: artifacts/
           if-no-files-found: ignore
           retention-days: 14
+
+  linux-flow-tests:
+    name: EWR wrapper flow tests (Linux, pwsh)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run Test-EWR with fake engine
+        shell: pwsh
+        run: |
+          ./scripts/runtime/Get-EWR.ps1
+          pwsh -NoProfile -File ./tests/Test-EWR.ps1
+          if ($LASTEXITCODE -ne 0) { throw 'Test-EWR failed' }

@@ -9,7 +9,8 @@ Write-Host ('Root: {0}' -f $root)
 
 $suites = @(
     'Test-PortDetection.ps1',
-    'Test-DoctorUSB.ps1'
+    'Test-DoctorUSB.ps1',
+    'Test-EWR.ps1'
 )
 
 foreach ($s in $suites) {
